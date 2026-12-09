@@ -514,7 +514,7 @@
     <!-- 1. Batalla -->
     <section class="vineta vineta--clara" aria-labelledby="lema-batalla">
       <div class="vineta__interior">
-        <div class="celular-zona revelar">
+        <div class="celular-zona">
           <img class="rey" src="assets/web/rey-huevo.webp" srcset="assets/web/rey-huevo.webp 120w, assets/web/rey-huevo-240.webp 240w" sizes="(max-width: 480px) 52px, clamp(58px, 7vw, 110px)" decoding="async" alt="" aria-hidden="true" width="361" height="661">
           <div class="celular">
             <span class="celular__camara" aria-hidden="true"></span>
@@ -527,7 +527,7 @@
             </div>
           </div>
         </div>
-        <div class="texto revelar">
+        <div class="texto">
           <h2 class="lema" id="lema-batalla">¡Defiende tu huevo y <span>rompe el del rival!</span></h2>
           <p class="descripcion">
             Arma tu mazo con peones de ajedrez, caballeros, dragones, tiburones y soldados de caricatura.
@@ -770,9 +770,8 @@
   <script>
     const quieto = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-    // Videos: con "reducir movimiento" quedan quietos en su imagen.
-    // Videos: se descargan recién cuando están por entrar en pantalla (y después de la primera interacción),
-    // así no compiten con lo primero que se ve. Con "reducir movimiento" quedan quietos en su imagen.
+    // Videos: se descargan recién cuando están por entrar en pantalla.
+    // Con "reducir movimiento" quedan quietos en su imagen.
     const videos = [...document.querySelectorAll("video")];
     const cargarVideo = v => {
       if (v.dataset.cargado) return;
@@ -792,20 +791,12 @@
       const obsVideo = new IntersectionObserver(entradas => entradas.forEach(e => {
         if (e.isIntersecting) { enPantalla.add(e.target); reproducir(e.target); }
         else { enPantalla.delete(e.target); e.target.pause(); }
-      }), { rootMargin: "200px 0px" });
+      }), { rootMargin: "400px 0px" });
       videos.forEach(v => obsVideo.observe(v));
     };
-    // Los videos arrancan con la primera acción clara de la persona: rueda del mouse, tocar/deslizar,
-    // clic o teclado. Pasar el mouse por encima o un scroll automático NO cuentan, para que un video
-    // no arranque solo mientras se mide la página. Hasta entonces se ve su póster.
-    const gestos = ["wheel", "touchstart", "touchmove", "pointerdown", "keydown"];
-    const despertar = e => {
-      if (e && e.isTrusted === false) return;
-      gestos.forEach(g => window.removeEventListener(g, despertar));
-      if (document.readyState === "complete") vigilarVideos();
-      else window.addEventListener("load", vigilarVideos, { once: true });
-    };
-    gestos.forEach(g => window.addEventListener(g, despertar, { passive: true }));
+    // Sin esperar a que la persona toque la página: el primer video arranca apenas carga el HTML
+    // (su póster es el primer cuadro, así que el cambio no se nota) y los demás un poco antes de verse.
+    vigilarVideos();
     quieto.addEventListener("change", aplicarMovimiento);
 
     // Imágenes de más abajo: se piden recién cuando están por entrar en pantalla (300 px antes).
