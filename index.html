@@ -499,6 +499,16 @@
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .js .revelar { opacity: 1; transform: none; }
     }
+
+    /* El arte no se arrastra, no se selecciona y no abre el menú de guardar al mantenerlo presionado en el
+       iPhone. El clic derecho (y mantener presionado en Android) lo bloquea el script del final. Igual que en
+       la portada de eggodia.com (proteger-arte.tsx). */
+    img, video {
+      -webkit-user-drag: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
   </style>
   <script>document.documentElement.classList.add("js");</script>
 </head>
@@ -767,6 +777,14 @@
   </footer>
 
   <script>
+    // El arte (imágenes y videos, también dentro de un enlace) no se guarda con el clic derecho ni se arrastra.
+    // Lo hace más difícil, no imposible: una captura o las herramientas del navegador siguen sirviendo.
+    const esArte = e => e.target instanceof Element &&
+      (e.target.closest("img, video") !== null || e.target.querySelector("img, video") !== null);
+    const bloquearArte = e => { if (esArte(e)) e.preventDefault(); };
+    document.addEventListener("contextmenu", bloquearArte);
+    document.addEventListener("dragstart", bloquearArte);
+
     const quieto = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     // Videos: se descargan recién cuando están por entrar en pantalla.
